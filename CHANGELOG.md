@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.3.0
+
+- Adopt Hermes Desktop 1.0.0 redesigned Portal shell tokens (`--portal-surface-floating`/`--portal-surface-elevated`, floating shadows, strokes, 30px chrome trigger geometry, control/chip radii, focus rings, and reduced-motion-safe chevron transitions) while preserving Classic shell styling.
+- Adapt panel copy for the Portal shell (`Chat usage`, `Compact chat`, `Machine disconnected`, `No chat selected`) via `usePortalShell()`, keeping Classic terminology when Classic mode is active.
+- Fence breakdown queries and in-flight compaction jobs by `gatewayActivationEpoch()` / `useGatewayActivationEpoch()` so gateway restarts or machine switches never leak stale results.
+- Make injected `<style>` management idempotent across hot reloads and overlay navigation.
+- Raise `requires_hermes` to `>=1.0.0` and expand Playwright tests to cover Portal dark/light tokens, epoch fencing, and style cleanup.
+
 ## 1.2.0
 
 - Add the Desktop plugin manifest and catalog-compatible layout.

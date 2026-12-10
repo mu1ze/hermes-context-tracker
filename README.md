@@ -5,8 +5,8 @@
 ![Pinned context and session usage in dark mode — synthetic data](screenshots/context-tracker-pinned-dark.png)
 
 - **Hover** for context used, capacity and remaining tokens.
-- **Click** to pin the panel and see the current model and a split bar for session input versus output. Hover the readout or tab to it for exact token counts. Click the ring again, click outside, or press Escape to dismiss.
-- Use the chevron beside **Context window** to show estimated categories. The tracker remembers whether you left them open or closed. Use **Compact session** to summarize older context in that conversation.
+- **Click** to pin the panel and see the current model and a split bar for chat input versus output. Hover the readout or tab to it for exact token counts. Click the ring again, click outside, or press Escape to dismiss.
+- Use the chevron beside **Context window** to show estimated categories. The tracker remembers whether you left them open or closed. Use **Compact chat** (**Compact session** in Classic) to summarize older context in that conversation.
 
 The ring is **current context occupancy**. Session input/output are cumulative Hermes-reported counts across model switches, not context occupancy or a per-model bill. The current model label doesn’t attribute all those tokens to that model. `?` means unavailable, not empty. The meter fill stops at 100%, but the panel still reports overages.
 
@@ -14,7 +14,7 @@ The ring is **current context occupancy**. Session input/output are cumulative H
 
 In **Capabilities → Plugins → Install from Git**, paste `https://github.com/mu1ze/hermes-context-tracker` and choose **Desktop**. Or download a [release ZIP](https://github.com/mu1ze/hermes-context-tracker/releases) and copy `desktop/plugin.js` into `$HERMES_HOME/desktop-plugins/context-tracker/` (normally `~/.hermes/desktop-plugins/context-tracker/`). If needed, use **Reload desktop plugins** in the command palette.
 
-Requires Hermes Desktop 0.23.2 or later and a gateway with `session.context_breakdown` for categories and `session.compress` for compaction. No separate backend, account, or build step. Disable it in **Capabilities → Plugins**, or remove the manually installed folder.
+Requires Hermes Desktop 1.0.0 or later (supports both the default redesigned Portal UI and Classic mode) and a gateway with `session.context_breakdown` for categories and `session.compress` for compaction. No separate backend, account, or build step. Disable it in **Settings → Plugins** (or **Capabilities → Plugins**), or remove the manually installed folder.
 
 ## Compaction and privacy
 
