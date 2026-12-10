@@ -647,6 +647,242 @@ try {
   assert.equal(await compact.isDisabled(), true);
   assert.match(await details.innerText(), /Session gateway unavailable/);
   console.log("PASS: no mutation through a different gateway");
+
+  // Hermes v1.0.0 portal shell: tokens, chrome geometry, copy, epoch fencing, and style idempotency.
+  await page.keyboard.press("Escape");
+  await details.waitFor({ state: "hidden" });
+  await page.evaluate(() => {
+    window.update({
+      portal: true,
+      epoch: 1,
+      connection: "local",
+      owner: { connectionId: "local", profile: "default" },
+      id: "session-a",
+      profile: "default",
+      gateway: "open",
+      busy: false,
+      usage: {
+        context_used: 25000,
+        context_max: 100000,
+        compressions: 2,
+        input: 48200,
+        output: 8700,
+        model: "anthropic/claude-sonnet-4-6",
+      },
+    });
+    document.documentElement.dataset.shell = "portal";
+  });
+  for (const theme of ["dark", "light"]) {
+    await page.evaluate((t) => {
+      document.documentElement.classList.toggle("dark", t === "dark");
+      document.documentElement.style.cssText =
+        t === "dark"
+          ? "--ui-bg-elevated:#302d29;--portal-surface-elevated:#0d0d1e;--portal-surface-floating:#202033;--portal-stroke-floating:rgba(255,255,255,0.10);--portal-stroke-floating-menu:rgba(255,255,255,0.14);--portal-stroke-hairline:rgba(255,255,255,0.08);--portal-shadow-floating:0 8px 24px rgba(0,0,0,0.5);--portal-radius-floating:8px;--portal-radius-control:3px;--portal-radius-chip:2px;--titlebar-control-size:30px;--titlebar-control-height:30px;--portal-row-chrome:30px;--portal-text-primary:#f5f5fa;--portal-text-secondary:rgba(245,245,250,0.72);--portal-focus-ring-color:#6b7cff;--portal-surface-chrome-hover:rgba(255,255,255,0.08);--portal-surface-chrome-pressed:rgba(255,255,255,0.14);--portal-surface-floating-hover:rgba(255,255,255,0.07);--ui-text-primary:var(--portal-text-primary);--ui-text-secondary:var(--portal-text-secondary);--ui-stroke-secondary:rgba(255,255,255,0.14);--ui-accent:#d0ac78"
+          : "--ui-bg-elevated:#fbfaf8;--portal-surface-elevated:#ffffff;--portal-stroke-floating:rgba(11,11,36,0.10);--portal-stroke-hairline:rgba(11,11,36,0.08);--portal-shadow-floating:0 1px 2px rgba(0,0,0,0.04), 0 8px 24px rgba(0,0,0,0.08);--portal-radius-floating:8px;--portal-radius-control:3px;--portal-radius-chip:2px;--titlebar-control-size:30px;--titlebar-control-height:30px;--portal-row-chrome:30px;--portal-text-primary:#0b0b24;--portal-text-secondary:rgba(11,11,36,0.70);--portal-focus-ring-color:#0000f2;--portal-surface-chrome-hover:rgba(11,11,36,0.06);--portal-surface-chrome-pressed:rgba(11,11,36,0.10);--portal-surface-floating-hover:rgba(11,11,36,0.07);--ui-text-primary:var(--portal-text-primary);--ui-text-secondary:var(--portal-text-secondary);--ui-stroke-secondary:rgba(11,11,36,0.14);--ui-accent:#80603b";
+      document.body.style.background = t === "dark" ? "#0e0e23" : "#f2f2f2";
+    }, theme);
+    assert.equal(
+      await ring.evaluate((e) => e.getBoundingClientRect().width),
+      30,
+    );
+    assert.equal(
+      await ring.evaluate((e) => getComputedStyle(e).borderRadius),
+      "3px",
+    );
+    await ring.hover();
+    await page.getByRole("tooltip").waitFor();
+    const portalContrast = await page.evaluate((t) => {
+      const tip = document.querySelector('[role="tooltip"]');
+      const cs = getComputedStyle(tip);
+      const bg = cs.backgroundColor;
+      const c = document.createElement("canvas").getContext("2d");
+      const rgba = (s) => {
+        c.clearRect(0, 0, 1, 1);
+        c.fillStyle = s;
+        c.fillRect(0, 0, 1, 1);
+        return [...c.getImageData(0, 0, 1, 1).data];
+      };
+      const expectedToken =
+        t === "dark" ? "--portal-surface-floating" : "--portal-surface-elevated";
+      const expected = getComputedStyle(
+        document.documentElement,
+      ).getPropertyValue(expectedToken);
+      if (rgba(bg).join() !== rgba(expected).join())
+        throw Error(`Portal ${t} tooltip must use ${expectedToken}`);
+      if (cs.boxShadow === "none")
+        throw Error(`Portal ${t} tooltip must apply floating shadow`);
+      const lum = (rgb) =>
+        rgb
+          .slice(0, 3)
+          .map((v) => {
+            v /= 255;
+            return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+          })
+          .reduce((s, v, i) => s + v * [0.2126, 0.7152, 0.0722][i], 0);
+      const ratios = [
+        ...tip.querySelectorAll(
+          ".ctx-ring-label,.ctx-ring-value,.ctx-ring-footnote,.ctx-ring-model,strong",
+        ),
+      ].map((n) => {
+        const fg = rgba(getComputedStyle(n).color),
+          base = rgba(bg),
+          composed = fg.map((v, i) =>
+            i < 3 ? (v * fg[3]) / 255 + base[i] * (1 - fg[3] / 255) : 255,
+          ),
+          a = lum(composed),
+          b = lum(base);
+        return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+      });
+      const min = Math.min(...ratios);
+      if (min < 4.5)
+        throw Error(`Portal ${t} tooltip contrast below 4.5:1: ` + min);
+      return min;
+    }, theme);
+    console.log(
+      `portal ${theme} tooltip minimum contrast: ${portalContrast.toFixed(2)}:1`,
+    );
+    await page.screenshot({
+      path: path.join(screenshots, `context-tracker-${theme}.png`),
+    });
+    await ring.click();
+    await details.waitFor();
+    await details.getByText("Chat usage", { exact: true }).waitFor();
+    await details
+      .getByRole("button", { name: "Compact chat", exact: true })
+      .waitFor();
+    const portalSurface = await details.evaluate((el) => ({
+      bg: getComputedStyle(el).backgroundColor,
+      shadow: getComputedStyle(el).boxShadow,
+      radius: getComputedStyle(el).borderRadius,
+    }));
+    assert.equal(portalSurface.radius, "8px");
+    assert.notEqual(portalSurface.shadow, "none");
+    await page.screenshot({
+      path: path.join(screenshots, `context-tracker-pinned-${theme}.png`),
+    });
+    await page.keyboard.press("Escape");
+    await details.waitFor({ state: "hidden" });
+    await page.mouse.move(700, 600);
+  }
+
+  // Portal copy for disconnected, unrouted, and empty states.
+  await ring.click();
+  await details.waitFor();
+  await page.evaluate(() => window.update({ gateway: "closed" }));
+  await details.getByText("Machine disconnected", { exact: true }).waitFor();
+  await page.evaluate(() =>
+    window.update({
+      gateway: "open",
+      owner: { connectionId: "other-machine", profile: "default" },
+    }),
+  );
+  await details.waitFor({ state: "hidden" });
+  await ring.click();
+  await details.waitFor();
+  await details
+    .getByText("Chat machine unavailable", { exact: true })
+    .waitFor();
+  await page.evaluate(() =>
+    window.update({
+      id: null,
+      owner: { connectionId: "local", profile: "default" },
+    }),
+  );
+  await details.waitFor({ state: "hidden" });
+  await ring.click();
+  await details.waitFor();
+  await details.getByText("No chat selected", { exact: true }).waitFor();
+  await page.keyboard.press("Escape");
+  await details.waitFor({ state: "hidden" });
+  console.log(
+    "PASS: Hermes v1.0.0 portal shell tokens, floating surfaces, chrome geometry, contrast and copy",
+  );
+
+  // Gateway activation epoch fencing: isolates compaction & closes panel on epoch bump.
+  await page.evaluate(() => {
+    window.breakdownCount = 0;
+    window.compressRequests = [];
+    window.host.request = async (method, args, timeout) => {
+      if (method === "session.context_breakdown") {
+        window.breakdownCount += 1;
+        return {
+          model: "anthropic/claude-sonnet-4-6",
+          context_used: 25000,
+          context_max: 100000,
+          context_percent: 25,
+          context_estimated: false,
+          categories: [
+            { id: "system", label: "System prompt", tokens: 4000 },
+            { id: "messages", label: "Conversation", tokens: 21000 },
+          ],
+        };
+      }
+      if (method === "session.compress") {
+        window.compressRequests.push({ args, timeout });
+        return new Promise((resolve) => {
+          window.completeCompress = resolve;
+        });
+      }
+    };
+    window.update({
+      id: "session-a",
+      epoch: 10,
+      connection: "local",
+      owner: { connectionId: "local", profile: "default" },
+    });
+  });
+  await page.waitForFunction(() => window.breakdownCount >= 1);
+  const beforeEpochCount = await page.evaluate(() => window.breakdownCount);
+  await ring.click();
+  await details.waitFor();
+  await details
+    .getByRole("button", { name: "Compact chat", exact: true })
+    .click();
+  await page.waitForFunction(() => window.compressRequests.length === 1);
+  await page.evaluate(() => window.update({ epoch: 11 }));
+  await details.waitFor({ state: "hidden" });
+  await page.waitForFunction((n) => window.breakdownCount > n, beforeEpochCount);
+  await page.evaluate(() =>
+    window.completeCompress({
+      status: "ok",
+      summary: { headline: "Late epoch-10 result" },
+    }),
+  );
+  await ring.click();
+  await details.waitFor();
+  assert.doesNotMatch(await details.innerText(), /Late epoch-10 result/);
+  assert.equal(
+    await details
+      .getByRole("button", { name: "Compact chat", exact: true })
+      .isDisabled(),
+    false,
+  );
+  console.log("PASS: gateway activation epoch fencing isolates compaction and refetches breakdown");
+
+  // Idempotent style injection across remounts.
+  await page.evaluate(() => {
+    window.unmount();
+    window.mount();
+    window.mount();
+  });
+  assert.equal(
+    await page.evaluate(
+      () =>
+        document.querySelectorAll('style[data-plugin-style="context-tracker"]')
+          .length,
+    ),
+    1,
+  );
+  await page.evaluate(() => window.unmount());
+  assert.equal(
+    await page.evaluate(
+      () =>
+        document.querySelectorAll('style[data-plugin-style="context-tracker"]')
+          .length,
+    ),
+    0,
+  );
+  console.log("PASS: idempotent style injection and cleanup on dispose");
   assert.deepEqual(errors, []);
   console.log(
     "PASS: top-left contribution, focused-session RPC, ring occupancy, full hover details, live updates, estimates, session isolation, unknown, zero, over-capacity, dark/light rendering.",
