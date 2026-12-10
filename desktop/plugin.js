@@ -9,6 +9,9 @@ import {
   PopoverTrigger,
   PopoverContent,
   Button,
+  gatewayActivationEpoch,
+  useGatewayActivationEpoch,
+  usePortalShell,
 } from "@hermes/plugin-sdk";
 import { useEffect, useId, useRef, useState } from "react";
 import { jsx } from "react/jsx-runtime";
@@ -312,6 +315,39 @@ function ModelLabel({ model }) {
 const breakdownPreference = "contextBreakdownExpanded";
 
 function ContextTracker({ storage }) {
+  const portal = usePortalShell();
+  const epoch = useGatewayActivationEpoch();
+  const copy = portal
+    ? {
+        noSession: "No chat selected",
+        disconnected: "Machine disconnected",
+        unrouted: "Chat machine unavailable",
+        usageHeading: "Chat usage",
+        compactAction: "Compact chat",
+        compactingStatus: "Compacting this chat…",
+        compactedStatus: "Chat compacted.",
+        abortedStatus: "Compaction was aborted; the chat was not compacted.",
+        pendingStatus:
+          "Compaction is still running on the machine. Waiting for updated chat usage.",
+        uncertainStatus:
+          "Compaction could still be running after the connection or deadline ended. Check the chat before retrying; no automatic retry was sent.",
+        unconfirmedError: "Machine did not confirm compaction.",
+      }
+    : {
+        noSession: "No conversation selected",
+        disconnected: "Gateway disconnected",
+        unrouted: "Session gateway unavailable",
+        usageHeading: "Session usage",
+        compactAction: "Compact session",
+        compactingStatus: "Compacting this session…",
+        compactedStatus: "Session compacted.",
+        abortedStatus: "Compaction was aborted; the session was not compacted.",
+        pendingStatus:
+          "Compaction is still running on the gateway. Waiting for updated session usage.",
+        uncertainStatus:
+          "Compaction could still be running after the connection or deadline ended. Check the session before retrying; no automatic retry was sent.",
+        unconfirmedError: "Gateway did not confirm compaction.",
+      };
   const session = useValue(host.state.focusedSessionId);
   const usage = useValue(host.state.focusedUsage);
   const busy = useValue(host.state.busy);
@@ -327,6 +363,7 @@ function ContextTracker({ storage }) {
   const routed = owner !== null && sessionConnection === connection;
   const scope = JSON.stringify([
     connection,
+    epoch,
     profile,
     session,
     sessionConnection,
@@ -347,6 +384,7 @@ function ContextTracker({ storage }) {
     queryKey: [
       "context-tracker",
       connection,
+      epoch,
       profile,
       session,
       busy,
@@ -389,12 +427,12 @@ function ContextTracker({ storage }) {
       finite(usage?.compressions) &&
       usage.compressions > job.baseline
     ) {
-      writeJob(scope, { state: "success", message: "Session compacted." });
+      writeJob(scope, { state: "success", message: copy.compactedStatus });
       void queryClient.invalidateQueries({
-        queryKey: ["context-tracker", connection, profile, session],
+        queryKey: ["context-tracker", connection, epoch, profile, session],
       });
     }
-  }, [scope, usage?.compressions, job?.state, routed]);
+  }, [scope, usage?.compressions, job?.state, routed, copy.compactedStatus]);
   const compact = async () => {
     // Re-read the live scope at the gesture; never mutate a stale render's session.
     const liveSession = host.state.focusedSessionId.get();
@@ -402,6 +440,7 @@ function ContextTracker({ storage }) {
     const liveProfile =
       liveOwner?.profile || host.state.focusedSessionProfile.get();
     const liveConnection = activeConnection();
+    const liveEpoch = gatewayActivationEpoch();
     const liveSessionConnection = liveOwner?.connectionId || liveConnection;
     if (
       !liveSession ||
@@ -410,6 +449,7 @@ function ContextTracker({ storage }) {
       liveSessionConnection !== liveConnection ||
       JSON.stringify([
         liveConnection,
+        liveEpoch,
         liveProfile,
         liveSession,
         liveSessionConnection,
@@ -426,7 +466,7 @@ function ContextTracker({ storage }) {
     writeJob(scope, {
       state: "working",
       baseline,
-      message: "Compacting this session…",
+      message: copy.compactingStatus,
     });
     try {
       // Match Desktop's native /compress deadline; do not retry a mutation.
@@ -445,22 +485,17 @@ function ContextTracker({ storage }) {
           !Array.isArray(result.messages) &&
           !["ok", "completed", "compacted", "pending"].includes(result.status))
       )
-        throw new Error(
-          result?.message || "Gateway did not confirm compaction.",
-        );
+        throw new Error(result?.message || copy.unconfirmedError);
       if (result.status === "pending") {
         writeJob(scope, {
           state: "pending",
           baseline,
-          message:
-            "Compaction is still running on the gateway. Waiting for updated session usage.",
+          message: copy.pendingStatus,
         });
       } else if (result.summary?.aborted) {
         writeJob(scope, {
           state: "error",
-          message:
-            result.summary.note ||
-            "Compaction was aborted; the session was not compacted.",
+          message: result.summary.note || copy.abortedStatus,
         });
       } else {
         writeJob(scope, {
@@ -469,11 +504,13 @@ function ContextTracker({ storage }) {
             result.summary?.headline ||
             (result.summary?.noop
               ? "No compaction needed."
-              : "Session compacted."),
+              : copy.compactedStatus),
         });
-        void queryClient.invalidateQueries({
-          queryKey: ["context-tracker", connection, profile, session],
-        });
+        if (gatewayActivationEpoch() === liveEpoch) {
+          void queryClient.invalidateQueries({
+            queryKey: ["context-tracker", connection, epoch, profile, session],
+          });
+        }
       }
     } catch (error) {
       const message =
@@ -486,7 +523,7 @@ function ContextTracker({ storage }) {
         state: uncertain ? "uncertain" : "error",
         baseline,
         message: uncertain
-          ? "Compaction could still be running after the connection or deadline ended. Check the session before retrying; no automatic retry was sent."
+          ? copy.uncertainStatus
           : `Compaction failed: ${message}`,
       });
     }
@@ -601,11 +638,11 @@ function ContextTracker({ storage }) {
           : jsx("div", {
               className: "ctx-ring-label",
               children: !session
-                ? "No conversation selected"
+                ? copy.noSession
                 : gateway !== "open"
-                  ? "Gateway disconnected"
+                  ? copy.disconnected
                   : !routed
-                    ? "Session gateway unavailable"
+                    ? copy.unrouted
                     : "Context usage unavailable",
             }),
       ],
@@ -617,7 +654,7 @@ function ContextTracker({ storage }) {
       children: [
         jsx("div", {
           className: "ctx-ring-heading",
-          children: jsx("strong", { children: "Session usage" }),
+          children: jsx("strong", { children: copy.usageHeading }),
         }),
         jsx(SessionTokenReadout, {
           input: counts?.input,
@@ -741,7 +778,7 @@ function ContextTracker({ storage }) {
                   compacting,
                 onClick: compact,
                 title: "Summarizes older context and may use model tokens.",
-                children: compacting ? "Compacting…" : "Compact session",
+                children: compacting ? "Compacting…" : copy.compactAction,
               }),
               busy &&
                 jsx("div", {
