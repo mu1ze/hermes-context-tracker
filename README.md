@@ -4,8 +4,8 @@
 
 ![Context Tracker pinned popover in Hermes Desktop 1.0.0 dark mode](screenshots/portal-dark.png)
 
-| Light mode | Bottom status bar |
-| --- | --- |
+| Light mode |
+| --- |
 | ![Context Tracker pinned popover in light mode](screenshots/portal-light.png) |
 
 - **Hover** for context used, capacity and remaining tokens.
