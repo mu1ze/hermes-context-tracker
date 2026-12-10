@@ -2,7 +2,11 @@
 
 **See what fits now and what the conversation has used so far.** A small ring in the bottom status bar of Hermes Desktop follows the focused chat.
 
-![Pinned context and session usage in dark mode — synthetic data](screenshots/context-tracker-pinned-dark.png)
+![Context Tracker pinned popover in Hermes Desktop 1.0.0 dark mode](screenshots/portal-dark.png)
+
+| Light mode | Bottom status bar |
+| --- | --- |
+| ![Context Tracker pinned popover in light mode](screenshots/portal-light.png) | ![Context Tracker ring in the bottom status bar](screenshots/portal-status-bar.png) |
 
 - **Hover** for context used, capacity and remaining tokens.
 - **Click** to pin the panel and see the current model and a split bar for chat input versus output. Hover the readout or tab to it for exact token counts. Click the ring again, click outside, or press Escape to dismiss.
