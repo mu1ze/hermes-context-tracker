@@ -1,6 +1,6 @@
 # Hermes Context Tracker
 
-**See what fits now and what the conversation has used so far.** A small ring in the top-left toolbar of Hermes Desktop follows the focused chat.
+**See what fits now and what the conversation has used so far.** A small ring in the bottom status bar of Hermes Desktop follows the focused chat.
 
 ![Pinned context and session usage in dark mode — synthetic data](screenshots/context-tracker-pinned-dark.png)
 

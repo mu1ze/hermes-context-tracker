@@ -2,7 +2,8 @@
 
 ## 1.3.0
 
-- Adopt Hermes Desktop 1.0.0 redesigned Portal shell tokens (`--portal-surface-floating`/`--portal-surface-elevated`, floating shadows, strokes, 30px chrome trigger geometry, control/chip radii, focus rings, and reduced-motion-safe chevron transitions) while preserving Classic shell styling.
+- Move the context ring into the bottom status bar (`STATUSBAR_AREAS.right`) so it renders reliably in both Hermes Desktop 1.0.0's Portal status bar and Classic mode, with hover tooltip and pinned popover opening upward.
+- Adopt Hermes Desktop 1.0.0 redesigned Portal shell tokens (`--portal-surface-floating`/`--portal-surface-elevated`, floating shadows, strokes, status-bar chip geometry, surface/chip radii, focus rings, and reduced-motion-safe chevron transitions) while preserving Classic shell styling.
 - Adapt panel copy for the Portal shell (`Chat usage`, `Compact chat`, `Machine disconnected`, `No chat selected`) via `usePortalShell()`, keeping Classic terminology when Classic mode is active.
 - Fence breakdown queries and in-flight compaction jobs by `gatewayActivationEpoch()` / `useGatewayActivationEpoch()` so gateway restarts or machine switches never leak stale results.
 - Make injected `<style>` management idempotent across hot reloads and overlay navigation.

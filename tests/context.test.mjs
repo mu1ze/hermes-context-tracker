@@ -10,7 +10,7 @@ await mkdir(screenshots, { recursive: true });
 const source = await readFile(`${base}/desktop/plugin.js`, "utf8").catch(() => null);
 assert.ok(
   source,
-  "Context tracker plugin must exist and contribute a top-left context ring",
+  "Context tracker plugin must exist and contribute a status bar context ring",
 );
 const result = await build({
   stdin: {
@@ -29,7 +29,7 @@ const result = await build({
           namespace: "fixture",
         }));
         b.onLoad({ filter: /.*/, namespace: "fixture" }, () => ({
-          contents: `import React from 'react';import {Popover as P} from 'radix-ui';export const Popover=P.Root;export const PopoverTrigger=P.Trigger;export const PopoverContent=({children,...props})=>React.createElement(P.Portal,null,React.createElement(P.Content,props,children));export const Button=({size,variant,...props})=>React.createElement('button',{...props,'data-fixture-button':''});export {useQuery,useQueryClient} from '@tanstack/react-query';export const host=window.host;export const TITLEBAR_AREAS={left:'titleBar.left'};export const useValue=a=>React.useSyncExternalStore(a.subscribe,a.get);export const gatewayActivationEpoch=()=>window.values.epoch||0;export const useGatewayActivationEpoch=()=>React.useSyncExternalStore(fn=>{window.listeners.add(fn);return()=>window.listeners.delete(fn);},()=>window.values.epoch||0);export const usePortalShell=()=>React.useSyncExternalStore(fn=>{window.listeners.add(fn);return()=>window.listeners.delete(fn);},()=>Boolean(window.values.portal));export function Tip({label,children,className}){const [open,setOpen]=React.useState(false);if(!label)return children;return React.createElement('div',{onMouseEnter:()=>setOpen(true),onMouseLeave:()=>setOpen(false),onFocus:()=>setOpen(true),onKeyDown:e=>e.key==='Escape'&&setOpen(false)},children,open&&React.createElement('div',{role:'tooltip',className:'tooltip-bubble '+(className||''),style:{position:'absolute',top:80,padding:12}},label,React.createElement('svg',{'data-slot':'tooltip-arrow',width:10,height:5},React.createElement('path',{d:'M0 0h10L5 5Z'}))));}`,
+          contents: `import React from 'react';import {Popover as P} from 'radix-ui';export const Popover=P.Root;export const PopoverTrigger=P.Trigger;export const PopoverContent=({children,...props})=>React.createElement(P.Portal,null,React.createElement(P.Content,props,children));export const Button=({size,variant,...props})=>React.createElement('button',{...props,'data-fixture-button':''});export {useQuery,useQueryClient} from '@tanstack/react-query';export const host=window.host;export const STATUSBAR_AREAS={left:'statusBar.left',right:'statusBar.right'};export const useValue=a=>React.useSyncExternalStore(a.subscribe,a.get);export const gatewayActivationEpoch=()=>window.values.epoch||0;export const useGatewayActivationEpoch=()=>React.useSyncExternalStore(fn=>{window.listeners.add(fn);return()=>window.listeners.delete(fn);},()=>window.values.epoch||0);export const usePortalShell=()=>React.useSyncExternalStore(fn=>{window.listeners.add(fn);return()=>window.listeners.delete(fn);},()=>Boolean(window.values.portal));export function Tip({label,children,className}){const [open,setOpen]=React.useState(false);if(!label)return children;return React.createElement('div',{onMouseEnter:()=>setOpen(true),onMouseLeave:()=>setOpen(false),onFocus:()=>setOpen(true),onKeyDown:e=>e.key==='Escape'&&setOpen(false)},children,open&&React.createElement('div',{role:'tooltip',className:'tooltip-bubble '+(className||''),style:{position:'absolute',top:80,padding:12}},label,React.createElement('svg',{'data-slot':'tooltip-arrow',width:10,height:5},React.createElement('path',{d:'M0 0h10L5 5Z'}))));}`,
           resolveDir: base,
         }));
       },
@@ -106,7 +106,7 @@ try {
   await ring.waitFor();
   assert.equal(
     await page.evaluate(() => window.contribution.area),
-    "titleBar.left",
+    "statusBar.right",
   );
   await ring.hover();
   await page
@@ -438,7 +438,7 @@ try {
     );
     assert.equal(
       await ring.evaluate((e) => e.getBoundingClientRect().width),
-      28,
+      22,
     );
     await page.screenshot({
       path: path.join(screenshots, `context-tracker-${theme}.png`),
@@ -677,17 +677,17 @@ try {
       document.documentElement.classList.toggle("dark", t === "dark");
       document.documentElement.style.cssText =
         t === "dark"
-          ? "--ui-bg-elevated:#302d29;--portal-surface-elevated:#0d0d1e;--portal-surface-floating:#202033;--portal-stroke-floating:rgba(255,255,255,0.10);--portal-stroke-floating-menu:rgba(255,255,255,0.14);--portal-stroke-hairline:rgba(255,255,255,0.08);--portal-shadow-floating:0 8px 24px rgba(0,0,0,0.5);--portal-radius-floating:8px;--portal-radius-control:3px;--portal-radius-chip:2px;--titlebar-control-size:30px;--titlebar-control-height:30px;--portal-row-chrome:30px;--portal-text-primary:#f5f5fa;--portal-text-secondary:rgba(245,245,250,0.72);--portal-focus-ring-color:#6b7cff;--portal-surface-chrome-hover:rgba(255,255,255,0.08);--portal-surface-chrome-pressed:rgba(255,255,255,0.14);--portal-surface-floating-hover:rgba(255,255,255,0.07);--ui-text-primary:var(--portal-text-primary);--ui-text-secondary:var(--portal-text-secondary);--ui-stroke-secondary:rgba(255,255,255,0.14);--ui-accent:#d0ac78"
-          : "--ui-bg-elevated:#fbfaf8;--portal-surface-elevated:#ffffff;--portal-stroke-floating:rgba(11,11,36,0.10);--portal-stroke-hairline:rgba(11,11,36,0.08);--portal-shadow-floating:0 1px 2px rgba(0,0,0,0.04), 0 8px 24px rgba(0,0,0,0.08);--portal-radius-floating:8px;--portal-radius-control:3px;--portal-radius-chip:2px;--titlebar-control-size:30px;--titlebar-control-height:30px;--portal-row-chrome:30px;--portal-text-primary:#0b0b24;--portal-text-secondary:rgba(11,11,36,0.70);--portal-focus-ring-color:#0000f2;--portal-surface-chrome-hover:rgba(11,11,36,0.06);--portal-surface-chrome-pressed:rgba(11,11,36,0.10);--portal-surface-floating-hover:rgba(11,11,36,0.07);--ui-text-primary:var(--portal-text-primary);--ui-text-secondary:var(--portal-text-secondary);--ui-stroke-secondary:rgba(11,11,36,0.14);--ui-accent:#80603b";
+          ? "--ui-bg-elevated:#302d29;--portal-surface-elevated:#0d0d1e;--portal-surface-floating:#202033;--portal-stroke-floating:rgba(255,255,255,0.10);--portal-stroke-floating-menu:rgba(255,255,255,0.14);--portal-stroke-hairline:rgba(255,255,255,0.08);--portal-shadow-floating:0 8px 24px rgba(0,0,0,0.5);--portal-radius-floating:8px;--portal-radius-surface:4px;--portal-radius-control:3px;--portal-radius-chip:2px;--portal-status-bar-height:26px;--portal-status-chip-fill:rgba(255,255,255,0.06);--portal-text-primary:#f5f5fa;--portal-text-secondary:rgba(245,245,250,0.72);--portal-focus-ring-color:#6b7cff;--portal-surface-chrome-hover:rgba(255,255,255,0.08);--portal-surface-chrome-pressed:rgba(255,255,255,0.14);--portal-surface-floating-hover:rgba(255,255,255,0.07);--ui-text-primary:var(--portal-text-primary);--ui-text-secondary:var(--portal-text-secondary);--ui-stroke-secondary:rgba(255,255,255,0.14);--ui-accent:#d0ac78"
+          : "--ui-bg-elevated:#fbfaf8;--portal-surface-elevated:#ffffff;--portal-stroke-floating:rgba(11,11,36,0.10);--portal-stroke-hairline:rgba(11,11,36,0.08);--portal-shadow-floating:0 1px 2px rgba(0,0,0,0.04), 0 8px 24px rgba(0,0,0,0.08);--portal-radius-floating:8px;--portal-radius-surface:4px;--portal-radius-control:3px;--portal-radius-chip:2px;--portal-status-bar-height:26px;--portal-status-chip-fill:rgba(11,11,36,0.06);--portal-text-primary:#0b0b24;--portal-text-secondary:rgba(11,11,36,0.70);--portal-focus-ring-color:#0000f2;--portal-surface-chrome-hover:rgba(11,11,36,0.06);--portal-surface-chrome-pressed:rgba(11,11,36,0.10);--portal-surface-floating-hover:rgba(11,11,36,0.07);--ui-text-primary:var(--portal-text-primary);--ui-text-secondary:var(--portal-text-secondary);--ui-stroke-secondary:rgba(11,11,36,0.14);--ui-accent:#80603b";
       document.body.style.background = t === "dark" ? "#0e0e23" : "#f2f2f2";
     }, theme);
     assert.equal(
       await ring.evaluate((e) => e.getBoundingClientRect().width),
-      30,
+      26,
     );
     assert.equal(
       await ring.evaluate((e) => getComputedStyle(e).borderRadius),
-      "3px",
+      "4px",
     );
     await ring.hover();
     await page.getByRole("tooltip").waitFor();
@@ -885,7 +885,7 @@ try {
   console.log("PASS: idempotent style injection and cleanup on dispose");
   assert.deepEqual(errors, []);
   console.log(
-    "PASS: top-left contribution, focused-session RPC, ring occupancy, full hover details, live updates, estimates, session isolation, unknown, zero, over-capacity, dark/light rendering.",
+    "PASS: status-bar contribution, focused-session RPC, ring occupancy, full hover details, live updates, estimates, session isolation, unknown, zero, over-capacity, dark/light rendering.",
   );
 } finally {
   await browser.close();

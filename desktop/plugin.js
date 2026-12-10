@@ -4,7 +4,7 @@ import {
   useQuery,
   useQueryClient,
   Tip,
-  TITLEBAR_AREAS,
+  STATUSBAR_AREAS,
   Popover,
   PopoverTrigger,
   PopoverContent,
@@ -696,8 +696,8 @@ function ContextTracker({ storage }) {
     className: "ctx-ring-trigger",
     "aria-label": summary,
     children: jsx("svg", {
-      width: 18,
-      height: 18,
+      width: 16,
+      height: 16,
       viewBox: "0 0 20 20",
       role: "meter",
       "aria-label": "Context window used",
@@ -746,8 +746,8 @@ function ContextTracker({ storage }) {
       jsx(Tip, {
         className: "ctx-ring-tooltip",
         label: pinned ? null : contextPanel(false),
-        side: "bottom",
-        align: "start",
+        side: "top",
+        align: "end",
         sideOffset: 8,
         delayDuration: 200,
         children: jsx(PopoverTrigger, { asChild: true, children: trigger }),
@@ -755,8 +755,8 @@ function ContextTracker({ storage }) {
       jsx(PopoverContent, {
         className: "ctx-ring-popover",
         "aria-label": "Context details",
-        side: "bottom",
-        align: "start",
+        side: "top",
+        align: "end",
         sideOffset: 8,
         children: [
           contextPanel(true),
@@ -841,7 +841,7 @@ export default {
 .ctx-ring-feedback{margin-top:8px;color:var(--ui-text-primary);overflow-wrap:anywhere}
 .ctx-ring-trigger[aria-expanded=true]{background:var(--ui-control-hover-background)}
 .ctx-ring-tooltip{--foreground:var(--ui-bg-elevated);background:var(--ui-bg-elevated);color:var(--ui-text-primary);border:1px solid var(--ui-stroke-secondary);border-radius:8px;padding:12px}
-.ctx-ring-trigger{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;width:28px;height:28px;padding:0;border:0;border-radius:6px;background:transparent;color:var(--ui-text-primary);cursor:pointer;-webkit-app-region:no-drag}
+.ctx-ring-trigger{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;width:22px;height:22px;padding:0;border:0;border-radius:4px;background:transparent;color:var(--ui-text-primary);cursor:pointer;-webkit-app-region:no-drag}
 .ctx-ring-trigger:hover{background:var(--ui-control-hover-background)}
 .ctx-ring-trigger:focus-visible{outline:2px solid var(--ui-accent);outline-offset:2px}
 .ctx-ring-info{width:244px;max-width:calc(100vw - 48px);font-size:12px;line-height:1.5;color:var(--ui-text-primary);text-align:left;font-weight:400}
@@ -856,8 +856,8 @@ export default {
 .ctx-ring-caption{margin-bottom:5px}
 .ctx-ring-footnote{font-size:11px;margin-top:6px}
 .tooltip-bubble.ctx-ring-token-tip{padding:6px 8px}
-:root[data-shell="portal"] .ctx-ring-trigger{width:var(--titlebar-control-size,var(--portal-row-chrome,30px));height:var(--titlebar-control-height,var(--portal-row-chrome,30px));border-radius:var(--portal-radius-control,3px)}
-:root[data-shell="portal"] .ctx-ring-trigger:hover{background:var(--portal-surface-chrome-hover,var(--ui-control-hover-background))}
+:root[data-shell="portal"] .ctx-ring-trigger{width:var(--portal-status-bar-height,26px);height:var(--portal-status-bar-height,26px);padding:0;border-radius:var(--portal-radius-surface,var(--portal-radius-control,4px));background:var(--portal-status-chip-fill,transparent)}
+:root[data-shell="portal"] .ctx-ring-trigger:hover{background:var(--portal-surface-chrome-hover,var(--portal-status-chip-fill,var(--ui-control-hover-background)))}
 :root[data-shell="portal"] .ctx-ring-trigger[aria-expanded=true]{background:var(--portal-surface-chrome-pressed,var(--ui-control-hover-background))}
 :root[data-shell="portal"] .ctx-ring-trigger:focus-visible,:root[data-shell="portal"] .ctx-ring-disclosure:focus-visible,:root[data-shell="portal"] .ctx-ring-token-readout:focus-visible{outline:var(--portal-focus-ring-width,2px) solid var(--portal-focus-ring-color,var(--ui-accent));outline-offset:var(--portal-focus-ring-offset,1px)}
 :root[data-shell="portal"] .ctx-ring-popover,:root[data-shell="portal"] .ctx-ring-tooltip{--popover-surface:var(--portal-surface-elevated,var(--ui-bg-elevated));--foreground:var(--portal-surface-elevated,var(--ui-bg-elevated));background:var(--portal-surface-elevated,var(--ui-bg-elevated));border-color:var(--portal-stroke-floating,var(--ui-stroke-secondary));border-radius:var(--portal-radius-floating,8px);box-shadow:var(--portal-shadow-floating,none);backdrop-filter:none;-webkit-app-region:no-drag;font-family:var(--portal-font-body,inherit)}
@@ -874,7 +874,7 @@ export default {
     ctx.onDispose(() => style.remove());
     ctx.register({
       id: "ring",
-      area: TITLEBAR_AREAS.left,
+      area: STATUSBAR_AREAS.right,
       order: 90,
       render: () => jsx(ContextTracker, { storage: ctx.storage }),
     });
