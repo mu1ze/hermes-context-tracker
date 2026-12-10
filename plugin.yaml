@@ -1,6 +1,6 @@
 manifest_version: 2
 name: context-tracker
-version: "1.3.0"
+version: "2.0.0"
 description: "A bottom status bar context ring, chat/session token split, and user-triggered compaction for the focused Hermes Desktop chat."
 author: mu1ze
 license: MIT

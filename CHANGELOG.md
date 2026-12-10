@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.3.0
+## 2.0.0
 
 - Move the context ring into the bottom status bar (`STATUSBAR_AREAS.right`) so it renders reliably in both Hermes Desktop 1.0.0's Portal status bar and Classic mode, with hover tooltip and pinned popover opening upward.
 - Adopt Hermes Desktop 1.0.0 redesigned Portal shell tokens (`--portal-surface-floating`/`--portal-surface-elevated`, floating shadows, strokes, status-bar chip geometry, surface/chip radii, focus rings, and reduced-motion-safe chevron transitions) while preserving Classic shell styling.
