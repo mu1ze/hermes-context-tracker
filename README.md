@@ -6,7 +6,7 @@
 
 | Light mode | Bottom status bar |
 | --- | --- |
-| ![Context Tracker pinned popover in light mode](screenshots/portal-light.png) | ![Context Tracker ring in the bottom status bar](screenshots/portal-status-bar.png) |
+| ![Context Tracker pinned popover in light mode](screenshots/portal-light.png) |
 
 - **Hover** for context used, capacity and remaining tokens.
 - **Click** to pin the panel and see the current model and a split bar for chat input versus output. Hover the readout or tab to it for exact token counts. Click the ring again, click outside, or press Escape to dismiss.
